@@ -1,0 +1,30 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rozpakuj projekt
+        run: unzip -q TheForgottenWorld-1.21.4-v2.zip -d proj
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12'
+      - name: Zbuduj mod
+        run: gradle build
+        working-directory: proj/TheForgottenWorld-1.21.4
+      - name: Sprawdz jar
+        working-directory: proj/TheForgottenWorld-1.21.4
+        run: |
+          unzip -l build/libs/*.jar > lista.txt
+          cat lista.txt
+          grep -q "META-INF/neoforge.mods.toml" lista.txt
+          grep -q "com/forgottenworld/ForgottenWorld.class" lista.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forgottenworld-jar
+          path: proj/TheForgottenWorld-1.21.4/build/libs/*.jar
