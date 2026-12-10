@@ -5,8 +5,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Rozpakuj projekt
-        run: unzip -q TheForgottenWorld-1.21.4-v2.zip -d proj
+      - name: Rozpakuj najnowszy zip projektu
+        run: |
+          ZIP=$(ls TheForgottenWorld-*.zip | sort -V | tail -1)
+          echo "Uzywam: $ZIP"
+          unzip -q "$ZIP" -d proj
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
